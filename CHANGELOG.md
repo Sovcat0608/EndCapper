@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.10
+
+- Added **Nightsteel / Thievery**, a dark rogue sister pair with an engraved dagger, picked lockbox, rounded leather purse, and scattered gold, silver, and copper coins. Nightsteel defaults to the left and the pair faces back-to-back in both cap modes, with three calibrated ambient effects per cap.
+- Added independent **Over UI / Under UI** controls for the left and right caps in both End Cap and Corner Cap modes. Each cap's artwork and effects move together, and the setting is saved per layout.
+- Retired the experimental **Embermaw / Raincoil** pair. Saved selections for either design become Hidden, with their placement preserved.
+
 ## 1.4.9
 
 - Added **Gloomfang / Venomveil**, bringing the collection to 36 designs. Gloomfang pairs a hooded skull with a violet-poisoned dagger on the left. Venomveil pairs a poisoner’s kit with a green-poisoned dagger on the right.

@@ -333,6 +333,8 @@ E.RogueArtworks={gloomfang="Gloomfang",venomveil="Venomveil"}
 E.RogueDaggerSize=110
 E.MageArtworks={frostbound="Frostbound",emberbound="Emberbound"}
 E.artworks = {
+    { id="nightsteel", name="Nightsteel", path="Interface\\AddOns\\EndCapper\\Media\\Nightsteel.tga", width=225, height=150, uv={0,0,0,1,.75,0,.75,1}, mirrorOn="right", keepFacingInCorner=true },
+    { id="thievery", name="Thievery", path="Interface\\AddOns\\EndCapper\\Media\\Thievery.tga", width=225, height=150, uv={0,0,0,1,.75,0,.75,1}, mirrorOn="left", keepFacingInCorner=true },
     { id="gloomfang", name="Gloomfang", path="Interface\\AddOns\\EndCapper\\Media\\Gloomfang.tga", width=225, height=150, uv={0,0,0,1,.75,0,.75,1} },
     { id="venomveil", name="Venomveil", path="Interface\\AddOns\\EndCapper\\Media\\Venomveil.tga", width=225, height=150, uv={0,0,0,1,.75,0,.75,1} },
     { id = "timekeeper", name = "Timelost", path = "Interface\\AddOns\\EndCapper\\Media\\Timekeeper.tga", width=225, height=150 },
@@ -375,7 +377,7 @@ E.artworks = {
 E.artworkByID = {}
 for _, artwork in ipairs(E.artworks) do E.artworkByID[artwork.id] = artwork end
 -- Chooser rows are also the authoritative sister relationships.
-E.ArtworkPairs={{"gloomfang","venomveil"},{"timekeeper","timelost"},{"skull","lordaeron"},{"wolf","whiteWorgen"},{"moonbough","lunarRelic"},
+E.ArtworkPairs={{"nightsteel","thievery"},{"gloomfang","venomveil"},{"timekeeper","timelost"},{"skull","lordaeron"},{"wolf","whiteWorgen"},{"moonbough","lunarRelic"},
     {"frostbound","emberbound"},
     {"zephyr","skycutter"},
     {"banshee","highGeneral"},
@@ -391,6 +393,8 @@ end
 -- Saved flip remains the actual texture/effect mirror state for compatibility.
 -- The UI checkbox reverses this artwork's default facing on the selected side.
 function E.DefaultMirror(art, side)
+    local artwork=E.artworkByID[art]
+    if artwork and artwork.mirrorOn then return side==artwork.mirrorOn end
     if E.RogueArtworks[art] then return side==(art=="gloomfang" and "right" or "left") end
     if E.TimeArtworks[art] then return side==(art=="timekeeper" and "left" or "right") end
     if E.MageArtworks[art] then return side==(art=="frostbound" and "right" or "left") end
@@ -641,6 +645,17 @@ function E.SetEffectLayer(config, layer)
 end
 -- Approved End Cap bake, 2026-11-14 17:31:55 UTC. Stable IDs retain artwork identity.
 E.AddedEffectDefaults={
+    -- Nightsteel and Thievery, saved End Cap setup on 2026-12-03.
+    nightsteel={
+        {fileID=165991,name="Blackflame low",animation=0,scale=4.561936552890999,originX=0.01130744814872742,originY=0.007863983511924744,originZ=-0.01046614348888397,azimuth=0,elevation=0,desaturation=0,trailSize=90,trailAngle=90,trailX=15,trailY=-48,trailOpacity=38,effectLayer="front"},
+        {fileID=5747214,name="10fx lightmissile03",animation=0,scale=2.128969664533418,originX=0.1838413774967194,originY=0.0504266619682312,originZ=-0.03004178404808044,azimuth=0,elevation=0,desaturation=0,trailSize=80,trailAngle=90,trailX=-3,trailY=-57,trailOpacity=1,effectLayer="front"},
+        {fileID=166032,name="Moonlight glow",animation=0,scale=1,originX=0,originY=0,originZ=0,azimuth=0,elevation=0,desaturation=0,trailSize=100,trailAngle=90,trailX=47,trailY=35,trailOpacity=24,effectLayer="front"},
+    },
+    thievery={
+        {fileID=165991,name="Blackflame low",animation=0,scale=4.561936552890999,originX=0.01130744814872742,originY=0.007863983511924744,originZ=-0.01046614348888397,azimuth=0,elevation=0,desaturation=0,trailSize=90,trailAngle=-90,trailX=-5,trailY=12,trailOpacity=31,effectLayer="front"},
+        {fileID=5747214,name="10fx lightmissile03",animation=0,scale=2.128969664533418,originX=0.1838413774967194,originY=0.0504266619682312,originZ=-0.03004178404808044,azimuth=0,elevation=0,desaturation=0,trailSize=80,trailAngle=-90,trailX=-6,trailY=-28,trailOpacity=1,effectLayer="front"},
+        {fileID=1694077,name="7fx arena aura gold",animation=0,scale=0.5155754452237966,originX=0,originY=0,originZ=0.4969154894351959,azimuth=0,elevation=0,desaturation=0,trailSize=50,trailAngle=90,trailX=-5,trailY=-51,trailOpacity=24,effectLayer="front"},
+    },
     -- Rogue pair, saved End Cap bake for 1.4.8.
     gloomfang={
         {fileID=1715659,name="7fx argus void precast",animation=158,scale=2.192992344428562,originX=0,originY=0,originZ=4.76837158203125e-7,azimuth=0,elevation=0,desaturation=0,trailSize=100,trailAngle=90,trailX=16,trailY=-43,trailOpacity=2,effectLayer="front"},
@@ -730,11 +745,14 @@ function E.RemoveLibraryEffect(config,index)
         table.remove(rows,index)
     end
 end
+local retiredArtworks={
+    arcaneTome="hidden",arcaneScroll="hidden",
+    embermaw="hidden",raincoil="hidden",
+}
 function E.NormalizeSide(value, side)
     value = type(value) == "table" and value or {}
     local addedEffects=E.NormalizeAddedEffects(value.addedEffects)
-    local art = value.art
-    if art=="arcaneTome" or art=="arcaneScroll" then art="hidden" end
+    local art = retiredArtworks[value.art] or value.art
     if not E.artworkByID[art] then art = "skull" end
     local flip = value.flip
     if type(flip) ~= "boolean" then flip = E.DefaultMirror(art,side) end
@@ -780,7 +798,7 @@ function E.NormalizeSide(value, side)
     end
     return E.GetEffectConfig({ art = art, flip = flip, size = number(value.size, 100, 50, 200),
         x = number(value.x, 0, -200, 200), y = number(value.y, 0, -200, 200),
-        frameBottom=value.frameBottom~=false,artBottom=value.artBottom~=false,
+        frameBottom=value.frameBottom~=false,artBottom=value.artBottom~=false,underUI=value.underUI==true,
         frameX=type(value.frameX)=="number" and number(value.frameX,0,-10000,10000) or nil,
         frameY=type(value.frameY)=="number" and number(value.frameY,0,-10000,10000) or nil,
         effects = true, nativeSmoke = true, devEffects=devEffects, effectLayers=effectLayers,halos=halos,books=books,sigils=sigils,
@@ -838,7 +856,7 @@ local function normalizeMode(value,mode,version,skipProfiles)
         end
     end
     local p=type(value.pair)=="table" and value.pair or {}
-    local art=(p.art=="arcaneTome" or p.art=="arcaneScroll") and "hidden" or (E.PairByArt[p.art] and p.art or result.left.art)
+    local art=retiredArtworks[p.art] or (E.PairByArt[p.art] and p.art or result.left.art)
     if mode=="corner" and art=="default" then art="hidden" end
     -- Default and Hidden are utility choices, not sisters.
     local row=E.PairByArt[art]
@@ -918,10 +936,12 @@ function E.SelectMode(db,mode)
 end
 
 function E.RenderFlip(config,mode)
-    return config.flip~=(mode=="corner")
+    local artwork=E.artworkByID[config.art]
+    local mirrorInCorner=mode=="corner" and not (artwork and artwork.keepFacingInCorner)
+    return config.flip~=mirrorInCorner
 end
 
-E.SidePositionFields={"art","flip","size","x","y","frameBottom","artBottom","frameX","frameY"}
+E.SidePositionFields={"art","flip","size","x","y","frameBottom","artBottom","frameX","frameY","underUI"}
 E.PairPositionFields={"art","swapped","flip","linked","size","x","y","separation","separationInitialized","centerX","artBottom"}
 function E.NormalizePosition(value,selection)
     -- Older profiles only have placement. Seed their selection from the mode's
@@ -931,8 +951,7 @@ function E.NormalizePosition(value,selection)
     for _,side in ipairs({"left","right"}) do
         local source=type(value[side])=="table" and value[side] or {}
         local fallback=selection[side] or {}
-        local art,flip=source.art,source.flip
-        if art=="arcaneTome" or art=="arcaneScroll" then art="hidden" end
+        local art,flip=retiredArtworks[source.art] or source.art,source.flip
         if not E.artworkByID[art] then art,flip=fallback.art,fallback.flip end
         if not E.artworkByID[art] then art="skull" end
         if selection.mode=="corner" and art=="default" then art="hidden" end
@@ -944,8 +963,7 @@ function E.NormalizePosition(value,selection)
     end
     local p=type(value.pair)=="table" and value.pair or {}
     local fallback=selection.pair or {}
-    local art,swapped,flip=p.art,p.swapped,p.flip
-    if art=="arcaneTome" or art=="arcaneScroll" then art="hidden" end
+    local art,swapped,flip=retiredArtworks[p.art] or p.art,p.swapped,p.flip
     if not E.PairByArt[art] then art,swapped,flip=fallback.art,fallback.swapped,fallback.flip end
     if not E.PairByArt[art] then art=result.left.art end
     if selection.mode=="corner" and art=="default" then art="hidden" end
@@ -1092,7 +1110,7 @@ local function editableSettings(db,includeEffects)
     end
     for _,side in ipairs({"left","right"}) do
         local c=db[side];local settings={effects={}}
-        for _,key in ipairs({"art","flip","size","x","y","frameBottom","artBottom"}) do settings[key]=c[key] end
+        for _,key in ipairs({"art","flip","size","x","y","frameBottom","artBottom","underUI"}) do settings[key]=c[key] end
         if not db.pair.linked or db.mode=="corner" then settings.frameX=c.frameX end
         if not c.frameBottom then settings.frameY=c.frameY end
         -- Compare effective tuning, so returning a slider to its original

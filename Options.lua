@@ -58,6 +58,11 @@ local function preview(targetSide,bothModes)
     local mode=not bothModes and E.draft and E.draft.mode or nil
     E.Apply(targetSide,mode);E.UpdateSaveButton()
 end
+local function refreshUILayerButton(button,config,side)
+    local name=side=="left" and "Left" or "Right"
+    button:SetText(name..(config.underUI and " / Under UI" or " / Over UI"))
+    button:SetEnabled(E.artworkByID[config.art].path~=nil and not InCombatLockdown())
+end
 function E.GetEffectLibraryTarget()
     if not E.devMode or not E.draft or not E.panel or not E.panel:IsShown() then return end
     local c=E.draft[side]
@@ -150,13 +155,14 @@ function E.RefreshOptions()
     local hasBartenderArt=E.HasBartenderArtBar and E.HasBartenderArtBar() or false
     p.hideBartenderArt:SetShown(hasBartenderArt)
     p.hideBartenderArt:SetChecked(E.draft.hideBartenderArt)
-    p:SetHeight(hasBartenderArt and 640 or 614)
+    p:SetHeight(hasBartenderArt and 672 or 646)
     if p.SetScale and UIParent.GetHeight then
         p:SetScale(math.min(1,math.max(0.5,(UIParent:GetHeight()-40)/p:GetHeight())))
     end
     p.link:SetChecked(linked);p.swap:SetShown(linked);p.swap:SetChecked(shared.swapped)
     p.resetSide:SetText(linked and "Reset pair" or "Reset side")
     local movable=E.artworkByID[c.art].path~=nil
+    for capSide,control in pairs(p.uiLayer) do refreshUILayerButton(control,E.draft[capSide],capSide) end
     p.openEffects:SetShown(E.devMode==true)
     p.openEffects:SetEnabled(movable and not InCombatLockdown())
     if c.art=="default" then
@@ -333,7 +339,7 @@ end
 local function makePanel()
     local p = CreateFrame("Frame", "EndCapperOptions", UIParent, "BackdropTemplate")
     E.panel = p
-    p:Hide(); p:SetSize(340,614); p:SetPoint("CENTER"); p:SetFrameStrata("DIALOG")
+    p:Hide(); p:SetSize(340,646); p:SetPoint("CENTER"); p:SetFrameStrata("DIALOG")
     p:SetClampedToScreen(true); p:EnableMouse(true); p:SetMovable(true)
     p:RegisterForDrag("LeftButton")
     p:SetScript("OnDragStart", p.StartMoving)
@@ -371,7 +377,7 @@ local function makePanel()
         preview()
     end)
     local controls=CreateFrame("Frame",nil,p,"BackdropTemplate")
-    p.controls=controls;controls:SetPoint("TOPLEFT",12,-198);controls:SetSize(316,324)
+    p.controls=controls;controls:SetPoint("TOPLEFT",12,-198);controls:SetSize(316,356)
     controls:SetBackdrop({bgFile="Interface\\Tooltips\\UI-Tooltip-Background",
         edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",tile=true,tileSize=16,edgeSize=16,
         insets={left=4,right=4,top=4,bottom=4}})
@@ -478,10 +484,21 @@ local function makePanel()
         if E.draft.pair.linked then preview() else preview(side) end;E.RefreshOptions()
     end)
     p.snapCenter=button(controls,"Snap to center",162,-287,142,function() setPairX(0) end)
-    label(p,"Save changes in both tabs.",20,-532,"GameFontHighlightSmall")
-    p.positionNote=label(p,"Offsets move artwork. Drag the box to move the cap.",20,-549,"GameFontHighlightSmall")
+    p.uiLayer={}
+    for index,capSide in ipairs({"left","right"}) do
+        p.uiLayer[capSide]=button(controls,"",12+(index-1)*150,-319,142,function(self)
+            if not E.draft or InCombatLockdown() then return end
+            local config=E.draft[capSide]
+            if not E.artworkByID[config.art].path then return end
+            config.underUI=not config.underUI
+            preview(capSide)
+            if E.draft then refreshUILayerButton(self,E.draft[capSide],capSide) end
+        end)
+    end
+    label(p,"Save changes in both tabs.",20,-564,"GameFontHighlightSmall")
+    p.positionNote=label(p,"Offsets move artwork. Drag the box to move the cap.",20,-581,"GameFontHighlightSmall")
     p.hideBartenderArt=CreateFrame("CheckButton",nil,p,"UICheckButtonTemplate")
-    p.hideBartenderArt:SetPoint("TOPLEFT",15,-563)
+    p.hideBartenderArt:SetPoint("TOPLEFT",15,-595)
     label(p.hideBartenderArt,"Hide Bartender Art Bar",33,-9)
     p.hideBartenderArt:Hide()
     p.hideBartenderArt:SetScript("OnClick",function(self)
@@ -492,6 +509,7 @@ local function makePanel()
     p.resetSide=button(p,"Reset side",20,15,96,function()
         if E.draft.pair.linked then
             local pair=E.draft.pair;pair.size=100;pair.y=0;pair.flip=false;pair.swapped=false
+            E.draft.left.underUI=false;E.draft.right.underUI=false
             E.SetPairOffset(E.draft,0)
             E.SyncPair(E.draft)
             if E.draft.mode=="end" then E.ResetPairSeparation(E.draft) end

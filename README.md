@@ -1,8 +1,8 @@
 # EndCapper
 
-**Version 1.4.9 for World of Warcraft: Forever.**
+**Version 1.4.10 for World of Warcraft: Forever.**
 
-Decorate your action bars and screen corners with 36 fantasy designs. Mix and match artwork or link matching pairs, then adjust placement, size and mirroring from EndCapper’s own panel.
+Decorate your action bars and screen corners with 38 fantasy designs. Mix and match artwork or link matching pairs, then adjust placement, size and mirroring from EndCapper’s own panel.
 
 EndCapper is aesthetic only: effects do not react to spells, buffs or procs. The developer effect library adds and adjusts ambient visual layers.
 
@@ -19,11 +19,12 @@ When upgrading, replace the old addon folder with the release folder. Keep your 
 1. Outside combat, click the EndCapper logo or type `/ecap`.
 2. Choose the **End Cap** or **Corner Cap** tab. End Cap starts enabled. Each tab has its own **Enable** checkbox, artwork, and placement. Use the scrollable artwork dropdown in the Left or Right column. Selecting artwork also focuses that side's controls. Check **Link pairs** to select matching sisters together.
 3. Click a custom cap’s outline to select that side. Its outline turns blue. Drag the outline to move the cap, or use the panel to adjust size, flip and artwork offsets.
-4. Click **Save** in EndCapper to keep the position and settings for both caps. **Cancel** or closing the panel restores the saved placement.
+4. Click the **Left** or **Right** layer button to switch that custom cap between **Over UI** and **Under UI**. Each side can use a different layer, even when the pair is linked. The artwork and effects move together. The settings belong to the left and right positions in each mode and layout.
+5. Click **Save** in EndCapper to keep the position and settings for both caps. **Cancel** or closing the panel restores the saved placement.
 
 **Link pairs** disables the side selectors and applies sister designs together. Linked mode shows one scrollable dropdown of complete combinations, such as Moonbough / Lunar. Swap reverses the displayed and applied order. Unlinked mode retains the two individual artwork dropdowns. Moonbough pairs with Lunar; Verdant pairs with Moonwell. Standalone designs are cloned and mirrored. **Swap** exchanges the sisters; Flip, Size, X and Y apply to both. **Separation distance** sets the horizontal gap between the two visible drag-frame edges, from 0 to 2000 UI units. At 0 their edges touch without overlap. The midpoint between the two frame centres stays at the screen centre when **Pair centre X offset** is 0. **Snap to center** sets the offset to 0 and keeps the gap and vertical placement. The native chevrons beside every slider adjust it by one unit. Y offsets both artworks vertically. Dragging either linked cap moves the pair and preserves its separation. Uncheck Link pairs to keep the visible frame positions and resume independent controls. **Reset pair** resets shared placement, flip and swap and snaps both caps to the bottom. Save keeps the mode and controls; Cancel discards the preview.
 
-**Corner Cap** mirrors the artwork and anchors each cap at its bottom screen corner. Resizing grows the frame inward and upward from its outside corner. Linked Corner Caps move inward together. **Snap to corner** or **Snap to corners** restores the edge placement.
+**Corner Cap** anchors each cap at its bottom screen corner and mirrors most designs. Nightsteel / Thievery use a back-to-back facing in both modes. Resizing grows the frame inward and upward from its outside corner. Linked Corner Caps move inward together. **Snap to corner** or **Snap to corners** restores the edge placement.
 
 **Snap to bottom** aligns the drag box with the screen bottom, then aligns the artwork's measured crop line to that edge. It targets the selected side when unlinked and both sides when linked. This is the default alignment; **Reset side / Reset pair** reapplies it. Y = 0 uses the crop line as its bottom reference, and positive Y lifts the art. Existing explicit Y values remain offsets until Snap or Reset sets them to zero. X offsets keep their existing meaning.
 
@@ -37,6 +38,8 @@ Animated effects stop at the artwork's bottom edge. This cutoff follows artwork 
 
 | Design | Effects |
 | --- | --- |
+| Nightsteel | Engraved steel dagger with a skull rain guard and a half-drawn secondary blade, with Blackflame, Lightmissile and Moonlight Glow |
+| Thievery | Picked lockbox, rounded leather purse and scattered gold, silver and copper coins, with Blackflame, Lightmissile and Gold Aura |
 | Gloomfang | Hooded, violet-eyed skull and a floating purple-poison dagger |
 | Venomveil | Leather knife case and lockpicks, glowing green and violet potions, and a floating green-poison dagger |
 | Timelost | Bronze dragon hourglass with flowing animated sand |

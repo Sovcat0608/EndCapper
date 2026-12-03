@@ -48,6 +48,26 @@ end
 assert(E.PairByArt.verdantRoot==E.PairByArt.moonwell)
 print('PASS: Moonbough/Lunar legacy linked-clone upgrade preserves left artwork and shared settings; Verdant/Moonwell pairing retained')
 
+-- This pair keeps its authored back-to-back facing in both modes.
+assert(E.PairByArt.nightsteel==E.PairByArt.thievery)
+assert(not E.EffectProfiles.nightsteel and not E.EffectProfiles.thievery)
+for _,mode in ipairs({"end","corner"}) do
+    local caps=E.Normalize({mode=mode,left={art="nightsteel"},right={art="thievery"}})
+    assert(caps.mode==mode and caps.left.art=="nightsteel" and caps.right.art=="thievery")
+    assert(not E.RenderFlip(caps.left,mode) and not E.RenderFlip(caps.right,mode))
+    E.LinkPair(caps,"left",true)
+    E.SelectPair(caps,"nightsteel")
+    assert(caps.left.art=="nightsteel" and caps.right.art=="thievery")
+    assert(not E.RenderFlip(caps.left,mode) and not E.RenderFlip(caps.right,mode))
+    caps.pair.flip=true;E.SyncPair(caps)
+    assert(E.RenderFlip(caps.left,mode) and E.RenderFlip(caps.right,mode))
+    caps.pair.flip=false;caps.pair.swapped=true;E.SyncPair(caps)
+    local restored=E.Normalize(caps)
+    assert(restored.left.art=="thievery" and restored.right.art=="nightsteel")
+    assert(E.RenderFlip(restored.left,mode) and E.RenderFlip(restored.right,mode))
+end
+print("PASS: Nightsteel/Thievery order and facing in both modes, Flip, Swap and reload")
+
 local nativeGap=714
 E.GetDefaultPairSeparation=function() return nativeGap end
 local fresh=E.Normalize({pair={separation=0,linked=false}})

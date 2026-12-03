@@ -5,7 +5,7 @@ function Get-EndCapperRuntimeFiles {
 
 function Get-EndCapperPackageFiles {
     $files = (Get-EndCapperRuntimeFiles) + @('README.md', 'LICENSE', 'CHANGELOG.md')
-    $files += @('Media/Gloomfang.tga','Media/Venomveil.tga')
+    $files += @('Media/Nightsteel.tga','Media/Thievery.tga','Media/Gloomfang.tga','Media/Venomveil.tga')
     foreach ($name in @('Gloomfang','Venomveil')) {
         foreach ($size in @(192,288,384,576,768,1086)) { $files += "Media/${name}DaggerCASSize$size.tga" }
     }

@@ -39,6 +39,9 @@ local function texture()
     function t:SetPoint(...) self.point = {...} end
     function t:Hide() self.shown = false end
     function t:Show() self.shown = true end
+    function t:SetShown(shown) self.shown = shown end
+    function t:SetSnapToPixelGrid(snap) self.snap=snap end
+    function t:SetTexelSnappingBias(bias) self.bias=bias end
     function t:SetBlendMode(v) self.blend = v end
     function t:SetDesaturated(v) self.desaturated = v end
     function t:CreateAnimationGroup() return animationGroup() end
@@ -100,6 +103,7 @@ function CreateFrame(kind,name,parent)
             if was~=shown and callback then callback(self) end
         end
         function layer:Hide() self:SetShown(false) end
+        function layer:Show() self:SetShown(true) end
         function layer:IsVisible() return self.shown and self.parent:IsVisible() end
         function layer:GetEffectiveScale() return self.parent:GetEffectiveScale() end
         function layer:SetSize(w,h) self.width,self.height=w,h end
@@ -120,14 +124,18 @@ function CreateFrame(kind,name,parent)
         function layer:GetCenter() return self.cx,self.cy end
         function layer:GetBottom() return self.cy-self.height/2 end
         function layer:SetBackdropBorderColor(r,g,b,a) self.border={r,g,b,a} end
-        for _,name in ipairs({"SetFrameStrata","SetBackdrop","RegisterForDrag"}) do
+        for _,name in ipairs({"SetBackdrop","RegisterForDrag"}) do
             layer[name]=function() end
         end
+        function layer:SetFrameStrata(v) self.strata=v end
+        function layer:GetFrameStrata() return self.strata or (self.parent.GetFrameStrata and self.parent:GetFrameStrata()) or "MEDIUM" end
         function layer:SetAllPoints(v) self.allPoints=v end
         function layer:EnableMouse(v) self.mouse=v end
+        function layer:SetAlpha(v) self.alpha=v end
         function layer:SetFrameLevel(v) self.level=v end
         function layer:GetFrameLevel() return self.level end
         function layer:CreateTexture() local t=texture(); t.parent=self; return t end
+        layer.CreateAnimationGroup=animationGroup
         return layer
     end
     eventFrame = {RegisterEvent = function() end, SetScript = function(self, _, fn) self.event = fn end}
@@ -159,6 +167,22 @@ assert(visibilityDriver[1]==E.capRoot and visibilityDriver[2]=="visibility")
 assert(visibilityDriver[3]=="[petbattle][overridebar][vehicleui] hide; show")
 RegisterStateDriver=previousDriver
 local left,right=E.caps.left,E.caps.right
+do
+    assert(left.artLayer:GetFrameStrata()=="HIGH" and right.artLayer:GetFrameStrata()=="HIGH")
+    local level=left.artLayer:GetFrameLevel()
+    E.Begin()
+    E.draft.left.underUI=true
+    E.draft.otherMode.enabled=true
+    E.draft.otherMode.right.underUI=true
+    E.Apply("left","end")
+    assert(left.artLayer:GetFrameStrata()=="BACKGROUND" and right.artLayer:GetFrameStrata()=="HIGH")
+    assert(left.handle:GetFrameStrata()=="HIGH" and left.artLayer:GetFrameLevel()==level)
+    assert(not E.cornerCaps.right.owned)
+    E.Apply(nil,"corner")
+    assert(E.cornerCaps.left.artLayer:GetFrameStrata()=="HIGH" and E.cornerCaps.right.artLayer:GetFrameStrata()=="BACKGROUND")
+    E.Cancel();E.Apply()
+    assert(left.artLayer:GetFrameStrata()=="HIGH" and not E.cornerCaps.right.owned)
+end
 -- Diagnostic command must neither open options nor refresh/restart the artwork.
 do
     local oldPrint,oldOpen,oldApply=print,E.OpenOptions,E.Apply

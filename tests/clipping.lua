@@ -159,8 +159,11 @@ local function checkNative(entry,config,scene,level)
     end
 end
 for _,art in ipairs(E.artworks) do
-    if art.path and not E.MageArtworks[art.id] and not E.TimeArtworks[art.id] and not E.RogueArtworks[art.id] then
+    if art.path and not art.floatingOnly then
         assert(E.EffectBaselines[art.id],"missing artwork baseline: "..art.id)
+    end
+    if art.path and E.EffectProfiles[art.id] and not E.MageArtworks[art.id]
+        and not E.TimeArtworks[art.id] and not E.RogueArtworks[art.id] then
         local e=entry()
         for _,mirror in ipairs({false,true}) do
             for _,scale in ipairs({.5,1,2}) do

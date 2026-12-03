@@ -310,6 +310,15 @@ local function renderCap(entry,db)
     local artwork=E.artworkByID[c.art]
     local flip=E.RenderFlip(c,db.mode)
     entry.owned=db.enabled and artwork.path~=nil
+    if entry.owned then
+        local strata=c.underUI and "BACKGROUND" or "HIGH"
+        if entry.strata~=strata then
+            -- Render every layer in the cap's strata while leaving the drag handle accessible.
+            entry.frame:SetFrameStrata(strata)
+            entry.handle:SetFrameStrata("HIGH")
+            entry.strata=strata
+        end
+    end
     entry.frame:SetShown(entry.owned)
     art:Hide()
     if entry.artOverlay then entry.artOverlay:Hide() end

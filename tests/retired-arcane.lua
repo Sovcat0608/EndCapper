@@ -1,7 +1,7 @@
 local E={}
 assert(loadfile('Model.lua'))('EndCapper',E)
 assert(not E.artworkByID.arcaneTome and not E.artworkByID.arcaneScroll)
-assert(not E.PairByArt.arcaneTome and not E.PairByArt.arcaneScroll and #E.artworks==38)
+assert(not E.PairByArt.arcaneTome and not E.PairByArt.arcaneScroll and #E.artworks==40)
 assert(not E.ArcaneArtworks and not E.GetEmissionConfig and not E.SetEmission)
 local function side(art)
     return {art=art,size=127,x=19,y=-12,frameX=345,frameY=76,flip=true,
@@ -32,3 +32,30 @@ assert(source.left.art=='arcaneTome' and source.left.emissions.arcaneTome.opacit
 EndCapperDB=E.Normalize(db);E.Begin();assert(not E.HasChanges());E.Commit()
 assert(EndCapperDB.left.art=='hidden' and EndCapperDB.right.art=='frostbound')
 print('PASS: removed pair absent; active/other modes and linked/unlinked layout profiles migrate to Hidden; retired tuning pruned, other art and placement preserved')
+
+assert(loadfile('LayerStack.lua'))('EndCapper',E)
+assert(not E.artworkByID.embermaw and not E.artworkByID.raincoil)
+assert(not E.PairByArt.embermaw and not E.PairByArt.raincoil)
+local retired={version=49,
+    left={art='embermaw',underUI=true,addedEffects={embermaw={{fileID=166009}},
+        gloomfang={{fileID=166033}}},layerState={embermaw={order={'art:spirit'}}}},
+    right={art='raincoil'},
+    pair={art='raincoil',linked=true,separation=417},
+    positionProfiles={both={left={art='embermaw'},right={art='raincoil'},
+        pair={art='embermaw',linked=true,separation=267}}},
+    otherMode={left={art='raincoil',x=24,underUI=true},right={art='gloomfang'},
+        positionProfiles={mixed={left={art='raincoil',x=61},right={art='gloomfang'}}}}}
+local migrated=E.Normalize(retired)
+assert(migrated.left.art=='hidden' and migrated.right.art=='hidden' and migrated.pair.art=='hidden')
+assert(migrated.pair.linked and migrated.pair.separation==417 and migrated.left.underUI)
+assert(not migrated.left.addedEffects.embermaw and not migrated.left.layerState.embermaw)
+assert(migrated.left.addedEffects.gloomfang[1].fileID==166033)
+assert(migrated.otherMode.left.art=='hidden' and migrated.otherMode.right.art=='gloomfang')
+assert(migrated.otherMode.left.x==24 and migrated.otherMode.left.underUI)
+E.RestorePosition(migrated,migrated.positionProfiles.both)
+assert(migrated.left.art=='hidden' and migrated.right.art=='hidden' and migrated.pair.separation==267)
+E.SelectMode(migrated,'corner')
+E.RestorePosition(migrated,migrated.positionProfiles.mixed)
+assert(migrated.left.art=='hidden' and migrated.left.x==61 and migrated.right.art=='gloomfang')
+assert(retired.left.art=='embermaw' and retired.left.layerState.embermaw)
+print('PASS: retired shaman selections become Hidden, with layout placement and unrelated tuning retained')

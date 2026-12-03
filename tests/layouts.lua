@@ -87,17 +87,22 @@ E.activePositionLayout=nil;E.ReconcilePositionLayout()
 assert(EndCapperDB.left.art=='kirinTor' and EndCapperDB.right.art=='violetSpire')
 info.activeLayout=2;E.ReconcilePositionLayout()
 E.Begin();E.SelectArtwork(E.draft.left,'wolf','left');E.draft.left.flip=false
+E.draft.left.underUI=true
 E.SelectArtwork(E.draft.right,'hidden','right')
 E.SelectMode(E.draft,'corner');E.LinkPair(E.draft,'left',true)
 E.SelectPair(E.draft,'hexbound');E.draft.pair.swapped=true;E.draft.pair.flip=true;E.SyncPair(E.draft)
+E.draft.right.underUI=true
 E.Commit()
 info.activeLayout=1;E.ReconcilePositionLayout()
 assert(EndCapperDB.left.art=='cryptgate' and EndCapperDB.right.art=='plaguewell')
 assert(EndCapperDB.otherMode.left.art=='kirinTor' and EndCapperDB.otherMode.pair.swapped)
+assert(not EndCapperDB.right.underUI and not EndCapperDB.otherMode.left.underUI)
 EndCapperDB=E.Normalize(EndCapperDB);E.activePositionLayout=nil;E.positionLayoutKeys=nil
 info.activeLayout=2;E.ReconcilePositionLayout()
 assert(EndCapperDB.left.art=='soulbound' and EndCapperDB.right.art=='hexbound' and EndCapperDB.pair.flip)
 assert(EndCapperDB.otherMode.left.art=='wolf' and EndCapperDB.otherMode.left.flip==false and EndCapperDB.otherMode.right.art=='hidden')
+assert(not EndCapperDB.left.underUI and EndCapperDB.right.underUI)
+assert(EndCapperDB.otherMode.left.underUI and not EndCapperDB.otherMode.right.underUI)
 C_EditMode=nil;allowed=E.ReconcilePositionLayout();assert(allowed)
 local bad=E.Normalize({positionProfiles={valid={left={x=math.huge,size=999},pair={separation=9999}},invalid='bad'}})
 assert(bad.positionProfiles.valid.left.x==200 and bad.positionProfiles.valid.left.size==200 and bad.positionProfiles.valid.pair.separation==2000)

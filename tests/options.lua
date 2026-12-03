@@ -210,6 +210,7 @@ mirrorSide.zephyr='left';mirrorSide.skycutter='right'
 mirrorSide.frostbound='right';mirrorSide.emberbound='left'
 mirrorSide.timekeeper='left';mirrorSide.timelost='right'
 mirrorSide.gloomfang='right';mirrorSide.venomveil='left'
+mirrorSide.nightsteel='right';mirrorSide.thievery='left'
 
 EndCapperDB=E.Normalize(nil)
 for _,side in ipairs({'left','right'}) do
@@ -264,7 +265,7 @@ assert(p.dev.sliders.trailX.value==-30 and p.dev.sliders.trailOpacity.value==21 
 p.dev.report:Click();assert(printed:find('Violetspire / Arcane Glow',1,true))
 p.dev.reset:Click();assert(p.dev.sliders.trailX.value==-23 and p.dev.sliders.trailOpacity.value==61 and not p.dev.behind.checked)
 p:Hide();E.OpenOptions('right');assert(p.dev.sliders.trailX.value==-30)
-assert(p.height==614 and p.artDropdowns.left.point[3]-p.artDropdowns.left.height>p.controls.point[3]+p.flip.point[3])
+assert(p.height==646 and p.artDropdowns.left.point[3]-p.artDropdowns.left.height>p.controls.point[3]+p.flip.point[3])
 p:Hide()
 print('PASS: arcane dev glow calibration, Print/Reset/Cancel/reload, layer controls and artwork grid spacing')
 EndCapperDB=E.Normalize({version=14,left={art='violetSpire'},right={art='violetSpire'}})
@@ -307,7 +308,7 @@ for _,art in ipairs({'rimeforged','rimeguard'}) do
     p.dev.radios.coldFlame:Click();assert(p.dev.sliders.trailX.value==(art=='rimeforged' and -150 or -89))
     assert(p.dev.note.text:find('Open effects',1,true))
 end
-assert(p.height==614)
+assert(p.height==646)
 print('PASS: frost native edit radios, independent slider/report controls and fourteen-choice grid')
 choose('moonwell');selected('moonwellGlow')
 assert(p.dev.radios.waterRipple.shown and not p.dev.radios.frostEnchant.shown)
@@ -470,7 +471,7 @@ end
 p.link:Click()
 assert(p.pairDropdown:IsShown() and not p.artDropdowns.left:IsShown() and not p.artDropdowns.right:IsShown())
 p.pairDropdown:GenerateMenu()
-assert(#p.pairDropdown.menuDescription.items==21 and p.pairDropdown.menuDescription.scrollHeight==280)
+assert(#p.pairDropdown.menuDescription.items==#E.ArtworkPairs+1 and p.pairDropdown.menuDescription.scrollHeight==280)
 for _,row in ipairs(E.ArtworkPairs) do
  choose(row[1])
  local left,right=row[1],row[2] or row[1]
@@ -646,10 +647,10 @@ p.showLauncher:Click();assert(not E.draft.launcher.shown and p.save.enabled)
 p.save:Click();assert(not EndCapperDB.launcher.shown and not p.save.enabled)
 p.showLauncher:Click();assert(E.draft.launcher.shown and p.save.enabled)
 p:Hide();assert(not EndCapperDB.launcher.shown)
-assert(not p.hideBartenderArt:IsShown() and p.height==614)
+assert(not p.hideBartenderArt:IsShown() and p.height==646)
 E.HasBartenderArtBar=function() return true end
 E.OpenOptions("left")
-assert(p.hideBartenderArt:IsShown() and p.height==640 and not p.hideBartenderArt:GetChecked())
+assert(p.hideBartenderArt:IsShown() and p.height==672 and not p.hideBartenderArt:GetChecked())
 p.hideBartenderArt:Click()
 assert(E.draft.hideBartenderArt and p.save.enabled)
 p.modeTabs.corner:Click()
@@ -660,7 +661,7 @@ p.hideBartenderArt:Click();p:Hide()
 assert(EndCapperDB.hideBartenderArt)
 E.HasBartenderArtBar=nil
 E.OpenOptions("left")
-assert(not p.hideBartenderArt:IsShown() and p.height==614)
+assert(not p.hideBartenderArt:IsShown() and p.height==646)
 p:Hide()
 print('PASS: conditional Bartender checkbox, shared setting, Save and Cancel')
 local oldDialog=EditModeSystemSettingsDialog
@@ -1011,3 +1012,27 @@ p.dev.sigil.sliders.opacity:SetValue(85);E.CancelEffectStudio();assert(E.GetSigi
 E.EffectLibrary.window=oldWindow
 p:Hide()
 print('PASS: studio custom-art docking/restoration and shared Save/Cancel transaction')
+
+EndCapperDB=E.Normalize({left={art="gloomfang"},right={art="venomveil"},
+    pair={linked=true,art="gloomfang"},otherMode={left={art="hidden"},right={art="venomveil"}}})
+E.devMode=false;E.OpenOptions('left')
+assert(p.uiLayer.left.enabled and p.uiLayer.right.enabled and p.uiLayer.left.text=='Left / Over UI')
+local layerApply=E.Apply
+local previews={}
+E.Apply=function(capSide,mode) previews[#previews+1]={capSide,mode} end
+p.uiLayer.right:Click()
+assert(#previews==1 and previews[1][1]=='right' and previews[1][2]=='end')
+assert(p.uiLayer.right.text=='Right / Under UI')
+assert(not E.draft.left.underUI and E.draft.right.underUI and p.save.enabled)
+p.uiLayer.right:Click();assert(not p.save.enabled)
+p.uiLayer.right:Click()
+p.modeTabs.corner:Click()
+assert(not p.uiLayer.left.enabled and p.uiLayer.right.text=='Right / Over UI')
+p.uiLayer.right:Click();p.save:Click()
+assert(EndCapperDB.right.underUI and EndCapperDB.otherMode.right.underUI)
+p.modeTabs['end']:Click()
+p.uiLayer.right:Click();p:Hide();E.OpenOptions('left')
+assert(p.uiLayer.right.text=='Right / Under UI' and not p.save.enabled)
+p:Hide()
+E.Apply=layerApply
+print('PASS: per-side Over UI / Under UI controls, linked pair isolation, mode switching and Save/Cancel')
